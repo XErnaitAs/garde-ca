@@ -1,0 +1,48 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Compiler l'APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Générer le projet Android
+        run: flutter create --platforms=android --org fr.gardeca --project-name garde_ca .
+
+      - name: Installer les dépendances
+        run: flutter pub get
+
+      - name: Vérifier le projet
+        run: flutter analyze
+
+      - name: Construire l'APK
+        run: flutter build apk --release
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: garde-ca-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
